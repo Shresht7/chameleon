@@ -68,9 +68,7 @@ func run(args *Args) (int, error) {
 		return restore(args)
 
 	case "watch":
-		// TODO: read palette file, apply colors, spawn child + fsnotify reload
-		fmt.Println("[chameleon]: watch: UNIMPLEMENTED")
-		return exitSuccess, nil
+		return watch(args)
 
 	default:
 		fmt.Fprintln(os.Stderr, "[chameleon]: unknown subcommand:", args.subcommand)
@@ -124,6 +122,30 @@ func restore(args *Args) (int, error) {
 	}
 
 	return exitSuccess, nil
+}
+
+// watch starts a child process and watches for changes in the palette file to re-apply colors
+func watch(args *Args) (int, error) {
+
+	// If no command is provided to watch, return a usage error
+	if len(args.cmdArgs) == 0 {
+		return exitUsage, fmt.Errorf("no command provided to watch")
+	}
+
+	// Parse the palette file
+	colors, err := palette.ParsePaletteFile(args.palettePath)
+	if err != nil {
+		return exitError, err
+	}
+
+	// Apply the palette colors initially
+	if err := palette.SetPaletteColor(colors...); err != nil {
+		return exitError, err
+	}
+
+	// Start the file watcher to monitor changes in the palette file
+	// and re-apply the colors when the file is modified
+	return runWatch(args.palettePath, args.cmdArgs)
 }
 
 // -------
