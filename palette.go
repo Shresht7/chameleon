@@ -201,6 +201,41 @@ func ParserForExtension(filepath string) (PaletteParser, error) {
 	return nil, fmt.Errorf("unsupported palette format: %s", filepath)
 }
 
+// Parse a palette file and return a slice of ColorEntry structs representing the colors in the palette
+func parsePaletteFile(filepath string) ([]ColorEntry, error) {
+
+	// Determine the appropriate parser for the given file extension
+	parser, err := ParserForExtension(filepath)
+	if err != nil {
+		return nil, err
+	}
+
+	// Open the palette file for reading
+	file, err := os.Open(filepath)
+	if err != nil {
+		return nil, fmt.Errorf("failed to open palette file %q: %w", filepath, err)
+	}
+	defer file.Close()
+
+	// Parse the palette file using the selected parser
+	raw, err := parser.Parse(file)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse palette file %q: %w", filepath, err)
+	}
+
+	// Convert the parsed map of color indices to a slice of ColorEntry structs for further processing
+	colors := make([]ColorEntry, 0, len(raw))
+	for idx, hex := range raw {
+		colors = append(colors, ColorEntry{Index: idx, Color: hex})
+	}
+
+	// Sort the colors by their index to ensure consistent ordering
+	sort.Slice(colors, func(i, j int) bool {
+		return colors[i].Index < colors[j].Index
+	})
+	return colors, nil
+}
+
 // ----------------
 // HELPER FUNCTIONS
 // ----------------
