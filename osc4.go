@@ -16,21 +16,30 @@ const (
 //
 // Reference: https://ghostty.org/docs/vt/osc/4
 func setPaletteColor(index int, colorHex string) error {
+	seq, err := generateOsc4Sequence(index, colorHex)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("%s", seq) // Emit the OSC 4 sequence to remap the color
+	return nil
+}
 
+// Generates the OSC 4 sequence for remapping a color palette index (0-255) to the given color ("#RRGGBB").
+// This function does not emit the sequence, it just returns it as a string
+func generateOsc4Sequence(index int, colorHex string) (string, error) {
+	// Validate the color hex string
 	colorHex = strings.TrimPrefix(colorHex, "#") // Remove leading '#' if present
 	if len(colorHex) != 6 {
-		return fmt.Errorf("invalid color hex: %s", colorHex)
+		return "", fmt.Errorf("invalid color hex: %s", colorHex)
 	}
 
 	// Validate that we actually have hex-digits. OSC 4  will silently ignore invalid colors
 	// but it's better to fail loudly here
 	if _, err := strconv.ParseUint(colorHex, 16, 32); err != nil {
-		return fmt.Errorf("invalid color hex %q: %w", colorHex, err)
+		return "", fmt.Errorf("invalid color hex %q: %w", colorHex, err)
 	}
 
-	fmt.Printf("%s;%d;#%s%s", oscStart, index, colorHex, oscEnd)
-
-	return nil
+	return fmt.Sprintf("%s;%d;#%s%s", oscStart, index, colorHex, oscEnd), nil
 }
 
 // Emit the OSC 104 sequence to reset the palette to default colors
