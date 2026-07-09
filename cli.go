@@ -37,7 +37,7 @@ func printVersion() {
 // ARGS
 // ----
 
-type args struct {
+type Args struct {
 	program     string   // The program name (e.g., "chameleon")
 	subcommand  string   // The subcommand to execute (e.g., "apply", "restore", "watch")
 	palettePath string   // The path to the palette file
@@ -47,8 +47,8 @@ type args struct {
 }
 
 // parseArgs parses command-line arguments into the args struct
-func parseArgs(argv []string) (args, error) {
-	parsed := args{program: "chameleon"}
+func parseArgs(argv []string) (Args, error) {
+	parsed := Args{program: "chameleon"}
 	if len(argv) > 0 {
 		parsed.program = argv[0]
 	}
@@ -78,10 +78,10 @@ func parseArgs(argv []string) (args, error) {
 	switch parsed.subcommand {
 	case "apply":
 		if len(argv) < 3 {
-			return args{}, fmt.Errorf("'apply' requires a palette path")
+			return Args{}, fmt.Errorf("'apply' requires a palette path")
 		}
 		if len(argv) > 3 {
-			return args{}, fmt.Errorf("unexpected arguments after 'apply': %v", argv[3:])
+			return Args{}, fmt.Errorf("unexpected arguments after 'apply': %v", argv[3:])
 		}
 		parsed.palettePath = argv[2]
 
@@ -90,12 +90,12 @@ func parseArgs(argv []string) (args, error) {
 			parsed.palettePath = argv[2]
 		}
 		if len(argv) > 3 {
-			return args{}, fmt.Errorf("unexpected arguments after 'restore': %v", argv[3:])
+			return Args{}, fmt.Errorf("unexpected arguments after 'restore': %v", argv[3:])
 		}
 
 	case "watch":
 		if len(argv) < 3 {
-			return args{}, fmt.Errorf("'watch' requires a palette path")
+			return Args{}, fmt.Errorf("'watch' requires a palette path")
 		}
 		parsed.palettePath = argv[2]
 		for i := 3; i < len(argv); i++ {
@@ -105,11 +105,11 @@ func parseArgs(argv []string) (args, error) {
 			}
 		}
 		if parsed.cmdArgs == nil && len(argv) > 3 {
-			return args{}, fmt.Errorf("unexpected arguments after 'watch': use -- to separate the command")
+			return Args{}, fmt.Errorf("unexpected arguments after 'watch': use -- to separate the command")
 		}
 
 	default:
-		return args{}, fmt.Errorf("unknown command: %s", parsed.subcommand)
+		return Args{}, fmt.Errorf("unknown command: %s", parsed.subcommand)
 	}
 
 	return parsed, nil
