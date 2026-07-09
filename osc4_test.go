@@ -3,14 +3,14 @@ package main
 import "testing"
 
 func TestValidateAndNormalizeColorHex(t *testing.T) {
-	tests := []struct {
-		name    string
+	testCases := []struct {
+		desc    string
 		color   string
 		want    string
 		wantErr bool
 	}{
-		{"valid hex with #", "#FF00FF", "#FF00FF", false},
-		{"valid hex without #", "00FF00", "#00FF00", false},
+		{"valid hex with #", "#3e92ed", "#3e92ed", false},
+		{"valid hex without #", "ff9e17", "#ff9e17", false},
 		{"invalid hex too short", "#FFF", "", true},
 		{"invalid hex too long", "#FFFFFFFF", "", true},
 		{"invalid hex non-hex characters", "#GGHHII", "", true},
@@ -18,46 +18,103 @@ func TestValidateAndNormalizeColorHex(t *testing.T) {
 		{"valid hex mixed case", "#AbCdEf", "#AbCdEf", false},
 	}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got, err := validateAndNormalizeColorHex(tt.color)
-			if (err != nil) != tt.wantErr {
-				t.Errorf("validateAndNormalizeColorHex(%q) error = %v, wantErr %v", tt.color, err, tt.wantErr)
+	for _, testCase := range testCases {
+		t.Run(testCase.desc, func(t *testing.T) {
+			got, err := validateAndNormalizeColorHex(testCase.color)
+			if (err != nil) != testCase.wantErr {
+				t.Errorf("validateAndNormalizeColorHex(%q) error = %v, wantErr %v", testCase.color, err, testCase.wantErr)
 				return
 			}
-			if got != tt.want {
-				t.Errorf("validateAndNormalizeColorHex(%q) = %q, want %q", tt.color, got, tt.want)
+			if got != testCase.want {
+				t.Errorf("validateAndNormalizeColorHex(%q) = %q, want %q", testCase.color, got, testCase.want)
 			}
 		})
 	}
 }
 
 func TestGenerateOsc4Sequence(t *testing.T) {
-	tests := []struct {
-		name     string
-		index    int
-		colorHex string
-		wantSeq  string
-		wantErr  bool
+	testCases := []struct {
+		desc    string
+		colors  []ColorEntry
+		want    string
+		wantErr bool
 	}{
-		{"valid index and color", 1, "#FF00FF", "\033]4;1;#FF00FF\033\\", false},
-		{"valid index and color without #", 2, "00FF00", "\033]4;2;#00FF00\033\\", false},
-		{"invalid index negative", -1, "#FF00FF", "", true},
-		{"invalid index too high", 256, "#FF00FF", "", true},
-		{"invalid color hex too short", 1, "#FFF", "", true},
-		{"invalid color hex too long", 1, "#FFFFFFFF", "", true},
-		{"invalid color hex non-hex characters", 1, "#GGHHII", "", true},
+		{
+			desc: "valid color",
+			colors: []ColorEntry{
+				{Index: 0, Color: "#000000"},
+			},
+			want:    "\033]4;0;#000000\033\\",
+			wantErr: false,
+		},
+		{
+			desc: "valid colors",
+			colors: []ColorEntry{
+				{Index: 0, Color: "#000000"},
+				{Index: 1, Color: "#a12020"},
+				{Index: 2, Color: "#3555d4"},
+				{Index: 3, Color: "#ffffff"},
+			},
+			want:    "\033]4;0;#000000;1;#a12020;2;#3555d4;3;#ffffff\033\\",
+			wantErr: false,
+		},
+		{
+			desc:    "empty color list",
+			colors:  []ColorEntry{},
+			want:    "",
+			wantErr: false,
+		},
+		{
+			desc: "invalid color index (overflow)",
+			colors: []ColorEntry{
+				{Index: 256, Color: "#000000"},
+			},
+			want:    "",
+			wantErr: true,
+		},
+		{
+			desc: "invalid color index (negative)",
+			colors: []ColorEntry{
+				{Index: -1, Color: "#000000"},
+			},
+			want:    "",
+			wantErr: true,
+		},
+		{
+			desc: "invalid color hex",
+			colors: []ColorEntry{
+				{Index: 0, Color: "#GGHHII"},
+			},
+			want:    "",
+			wantErr: true,
+		},
+		{
+			desc: "invalid color hex (short)",
+			colors: []ColorEntry{
+				{Index: 0, Color: "#FFF"},
+			},
+			want:    "",
+			wantErr: true,
+		},
+		{
+			desc: "invalid color hex (long)",
+			colors: []ColorEntry{
+				{Index: 0, Color: "#FFFFFFFF"},
+			},
+			want:    "",
+			wantErr: true,
+		},
 	}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			gotSeq, err := generateOsc4Sequence(ColorEntry{Index: tt.index, Color: tt.colorHex})
-			if (err != nil) != tt.wantErr {
-				t.Errorf("generateOsc4Sequence(%v) error = %v, wantErr %v", ColorEntry{Index: tt.index, Color: tt.colorHex}, err, tt.wantErr)
+	for _, testCase := range testCases {
+		t.Run(testCase.desc, func(t *testing.T) {
+			got, err := generateOsc4Sequence(testCase.colors...)
+			if (err != nil) != testCase.wantErr {
+				t.Errorf("generateOsc4Sequence(%v) error = %v, wantErr %v", testCase.colors, err, testCase.wantErr)
 				return
 			}
-			if gotSeq != tt.wantSeq {
-				t.Errorf("generateOsc4Sequence(%v) = %q, want %q", ColorEntry{Index: tt.index, Color: tt.colorHex}, gotSeq, tt.wantSeq)
+			if got != testCase.want {
+				t.Errorf("generateOsc4Sequence(%v) = %q, want %q", testCase.colors, got, testCase.want)
 			}
 		})
 	}
