@@ -1,0 +1,42 @@
+package main
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+)
+
+const (
+	oscStart = "\033]4"   // Start of the OSC 4 sequence
+	oscEnd   = "\033\\"   // End of the OSC 4 sequence
+	osc104   = "\033]104" // Start of the OSC 104 sequence
+)
+
+// Emits a OSC 4 sequence to remap the given color palette index (0-255) to the given color ("#RRGGBB")
+//
+// Reference: https://ghostty.org/docs/vt/osc/4
+func setPaletteColor(index int, colorHex string) error {
+
+	colorHex = strings.TrimPrefix(colorHex, "#") // Remove leading '#' if present
+	if len(colorHex) != 6 {
+		return fmt.Errorf("invalid color hex: %s", colorHex)
+	}
+
+	// Validate that we actually have hex-digits. OSC 4  will silently ignore invalid colors
+	// but it's better to fail loudly here
+	if _, err := strconv.ParseUint(colorHex, 16, 32); err != nil {
+		return fmt.Errorf("invalid color hex %q: %w", colorHex, err)
+	}
+
+	fmt.Printf("%s;%d;#%s%s", oscStart, index, colorHex, oscEnd)
+
+	return nil
+}
+
+// Emit the OSC 104 sequence to reset the palette to default colors
+func resetPalette() {
+	// TODO: oscReset will reset every color in the palette, even those we didn't change.
+	// This should be fine for most use cases, but if we want to be more careful, we could track which colors we changed and only reset those
+	// to avoid clobbering any other colors that may have been changed by the user or other programs. For now, we'll just reset everything.
+	fmt.Printf("%s%s", osc104, oscEnd)
+}
