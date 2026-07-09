@@ -1,7 +1,9 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"sort"
 	"strconv"
@@ -133,9 +135,81 @@ func generateOsc104Sequence(indices ...int) (string, error) {
 	return seqBuilder.String(), nil
 }
 
+// --------------
+// PALETTE PARSER
+// --------------
+
+// PaletteParser defines the interface for parsing palette files of different formats (e.g., JSON, YAML, etc.)
+type PaletteParser interface {
+	// Parse reads a palette file from the given io.Reader and returns a map of color indices to their corresponding hex colors
+	Parse(r io.Reader) (map[int]string, error)
+	// Extensions returns the file extensions that the parser can handle (e.g., ".json", ".yaml")
+	Extension() []string
+}
+
+// JSONParser implements the PaletteParser interface for parsing JSON palette files
+type JSONParser struct{}
+
+// Extensions returns the file extensions that the JSONParser can handle (in this case, ".json")
+func (JSONParser) Extensions() []string {
+	return []string{".json"}
+}
+
+// Parse reads a JSON palette file and returns a map of color indices to their corresponding hex colors
+func (JSONParser) Parse(r io.Reader) (map[int]string, error) {
+	var raw map[string]string
+	if err := json.NewDecoder(r).Decode(&raw); err != nil {
+		return nil, fmt.Errorf("failed to decode JSON: %w", err)
+	}
+
+	// A map to hold the resolved color indices and their corresponding hex colors
+	colors := make(map[int]string, len(raw))
+	for key, hex := range raw {
+
+		// Resolve the color key (either a named color or a numeric index) to its corresponding palette index (0-255)
+		index, err := resolveIndex(key)
+		if err != nil {
+			return nil, fmt.Errorf("invalid color index %q: %w", key, err)
+		}
+
+		// Validate and normalize the color hex string before storing it in the map
+		normalized, err := validateAndNormalizeColorHex(hex)
+		if err != nil {
+			return nil, fmt.Errorf("invalid color hex %q for index %d: %w", hex, index, err)
+		}
+
+		colors[index] = normalized // Store the normalized hex color in the map with the resolved index
+	}
+
+	return colors, nil
+}
+
 // ----------------
 // HELPER FUNCTIONS
 // ----------------
+
+// Resolves a color key (either a named color or a numeric index) to its corresponding palette index (0-255)
+func resolveIndex(key string) (int, error) {
+	key = strings.ToLower(key) // Normalize the key to lowercase for case-insensitive matching
+
+	// Check if the key is a named color and return its corresponding index
+	if index, ok := namedColors[key]; ok {
+		return index, nil
+	}
+
+	// If the key is not a named color, attempt to parse it as a numeric index between 0 and 255
+	index, err := strconv.Atoi(key)
+	if err != nil {
+		return 0, fmt.Errorf("invalid palette key %q: must be a named color or number (0-255)", key)
+	}
+	if index < 0 || index > 255 {
+		return 0, fmt.Errorf("invalid palette index %d: must be between 0 and 255", index)
+	}
+
+	// Return the resolved index if valid
+	return index, nil
+
+}
 
 // Validates that the given color hex string is a valid 6-digit hex color (e.g., "#RRGGBB" or "RRGGBB")
 func validateAndNormalizeColorHex(colorHex string) (string, error) {
