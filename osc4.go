@@ -2,6 +2,8 @@ package main
 
 import (
 	"fmt"
+	"os"
+	"sort"
 	"strconv"
 	"strings"
 )
@@ -12,33 +14,62 @@ const (
 	osc104   = "\033]104" // Start of the OSC 104 sequence
 )
 
-// Emits a OSC 4 sequence to remap the given color palette index (0-255) to the given color ("#RRGGBB")
+// ColorEntry represents a color palette entry with an index (0-255) and a color in hex format ("#RRGGBB").
+type ColorEntry struct {
+	Index int    // The color palette index (0-255)
+	Color string // The color in hex format (e.g., "#RRGGBB")
+}
+
+// Emits a OSC 4 sequence to remap the given colors
 //
 // Reference: https://ghostty.org/docs/vt/osc/4
-func setPaletteColor(index int, colorHex string) error {
-	seq, err := generateOsc4Sequence(index, colorHex)
+func setPaletteColor(colors ...ColorEntry) error {
+	seq, err := generateOsc4Sequence(colors...)
 	if err != nil {
 		return err
 	}
-	fmt.Printf("%s", seq) // Emit the OSC 4 sequence to remap the color
+	os.Stdout.WriteString(seq) // Write the OSC 4 sequence to stdout
 	return nil
 }
 
-// Generates the OSC 4 sequence for remapping a color palette index (0-255) to the given color ("#RRGGBB").
-func generateOsc4Sequence(index int, colorHex string) (string, error) {
-	// Validate the index is within the valid range (0-255)
-	if index < 0 || index > 255 {
-		return "", fmt.Errorf("invalid color index: %d", index)
+// Generates the OSC 4 sequence for remapping colors
+func generateOsc4Sequence(colors ...ColorEntry) (string, error) {
+
+	// If no colors are provided, return an empty string (no sequence to emit)
+	if len(colors) == 0 {
+		return "", nil
 	}
 
-	// Validate the color hex string is a valid 6-digit hex color (e.g., "#RRGGBB" or "RRGGBB")
-	normalizedHex, err := validateAndNormalizeColorHex(colorHex)
-	if err != nil {
-		return "", err
+	// Sort the colors by their index to ensure the OSC 4 sequence is emitted in order
+	sortedColors := make([]ColorEntry, len(colors))
+	copy(sortedColors, colors) // Create a copy of the colors slice to avoid modifying the original
+	sort.Slice(sortedColors, func(i, j int) bool {
+		return sortedColors[i].Index < sortedColors[j].Index
+	})
+
+	// Use a strings.Builder for efficient string concatenation
+	var seqBuilder strings.Builder
+	seqBuilder.WriteString(oscStart) // Start the OSC 4 sequence
+
+	for _, color := range sortedColors {
+		// Validate the index is within the valid range (0-255)
+		if color.Index < 0 || color.Index > 255 {
+			return "", fmt.Errorf("invalid color index: %d", color.Index)
+		}
+
+		// Validate the color hex string is a valid 6-digit hex color (e.g., "#RRGGBB" or "RRGGBB")
+		normalizedHex, err := validateAndNormalizeColorHex(color.Color)
+		if err != nil {
+			return "", err
+		}
+
+		// Generate the OSC 4 sequence to remap the color palette index to the given color
+		seqBuilder.WriteString(fmt.Sprintf(";%d;%s", color.Index, normalizedHex))
 	}
 
-	// Generate the OSC 4 sequence to remap the color palette index to the given color
-	return fmt.Sprintf("%s;%d;%s%s", oscStart, index, normalizedHex, oscEnd), nil
+	seqBuilder.WriteString(oscEnd) // End the OSC 4 sequence
+
+	return seqBuilder.String(), nil
 }
 
 // Emit the OSC 104 sequence to reset the palette to default colors

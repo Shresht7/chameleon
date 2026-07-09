@@ -22,11 +22,11 @@ func TestValidateAndNormalizeColorHex(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			got, err := validateAndNormalizeColorHex(tt.color)
 			if (err != nil) != tt.wantErr {
-				t.Errorf("validateAndNormalizeHex(%q) error = %v, wantErr %v", tt.color, err, tt.wantErr)
+				t.Errorf("validateAndNormalizeColorHex(%q) error = %v, wantErr %v", tt.color, err, tt.wantErr)
 				return
 			}
 			if got != tt.want {
-				t.Errorf("validateAndNormalizeHex(%q) = %q, want %q", tt.color, got, tt.want)
+				t.Errorf("validateAndNormalizeColorHex(%q) = %q, want %q", tt.color, got, tt.want)
 			}
 		})
 	}
@@ -51,13 +51,13 @@ func TestGenerateOsc4Sequence(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			gotSeq, err := generateOsc4Sequence(tt.index, tt.colorHex)
+			gotSeq, err := generateOsc4Sequence(ColorEntry{Index: tt.index, Color: tt.colorHex})
 			if (err != nil) != tt.wantErr {
-				t.Errorf("generateOsc4Sequence(%d, %q) error = %v, wantErr %v", tt.index, tt.colorHex, err, tt.wantErr)
+				t.Errorf("generateOsc4Sequence(%v) error = %v, wantErr %v", ColorEntry{Index: tt.index, Color: tt.colorHex}, err, tt.wantErr)
 				return
 			}
 			if gotSeq != tt.wantSeq {
-				t.Errorf("generateOsc4Sequence(%d, %q) = %q, want %q", tt.index, tt.colorHex, gotSeq, tt.wantSeq)
+				t.Errorf("generateOsc4Sequence(%v) = %q, want %q", ColorEntry{Index: tt.index, Color: tt.colorHex}, gotSeq, tt.wantSeq)
 			}
 		})
 	}

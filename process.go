@@ -14,7 +14,7 @@ func runPreview(cmdArgs []string) (int, error) {
 
 	// TODO: Add logic here to read the palette from a file and/or command-line args and update the terminal palette
 	// for now, just update cyan to a bright orange color as a proof of concept
-	if err := setPaletteColor(6, "#FF8800"); err != nil {
+	if err := setPaletteColor(ColorEntry{Index: 6, Color: "#FF8800"}); err != nil {
 		return exitError, err
 	}
 
