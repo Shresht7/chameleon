@@ -32,7 +32,7 @@ func runPreview(cmdArgs []string) (int, error) {
 	}
 
 	// If the cmd ran but exited with non-zero code, extract its real exit code instead of
-	// treating it as a repalette level error
+	// treating it as a chameleon level error
 	if exitErr, ok := err.(*exec.ExitError); ok {
 		return exitErr.ExitCode(), nil
 	}

@@ -1,4 +1,4 @@
-# `repalette`
+# `chameleon`
 
 Swap the terminal color palette and preview it's effects!
 
@@ -7,7 +7,7 @@ Swap the terminal color palette and preview it's effects!
 ## 📖 Usage
 
 ```sh
-repalette -- <cmd> [args...]
+chameleon -- <cmd> [args...]
 ```
 
 Where `<cmd>` is the command you want to run with the new palette, and `[args...]` are any arguments for that command.

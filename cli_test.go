@@ -14,22 +14,22 @@ func TestParseArgs(t *testing.T) {
 	}{
 		{
 			name: "reset subcommand",
-			argv: []string{"repalette", "reset"},
-			want: args{program: "repalette", subcommand: "reset", cmdArgs: []string{}},
+			argv: []string{"chameleon", "reset"},
+			want: args{program: "chameleon", subcommand: "reset", cmdArgs: []string{}},
 		},
 		{
 			name: "preview command",
-			argv: []string{"repalette", "--", "htop"},
-			want: args{program: "repalette", subcommand: "--", cmdArgs: []string{"htop"}},
+			argv: []string{"chameleon", "--", "htop"},
+			want: args{program: "chameleon", subcommand: "--", cmdArgs: []string{"htop"}},
 		},
 		{
 			name: "preview command with args",
-			argv: []string{"repalette", "--", "bash", "-c", "echo hi"},
-			want: args{program: "repalette", subcommand: "--", cmdArgs: []string{"bash", "-c", "echo hi"}},
+			argv: []string{"chameleon", "--", "bash", "-c", "echo hi"},
+			want: args{program: "chameleon", subcommand: "--", cmdArgs: []string{"bash", "-c", "echo hi"}},
 		},
 		{
 			name:    "no subcommand",
-			argv:    []string{"repalette"},
+			argv:    []string{"chameleon"},
 			wantErr: true,
 		},
 		{

@@ -2,10 +2,10 @@ package main
 
 import "fmt"
 
-const usage = "usage: repalette -- <cmd> [args...]\n\trepalette reset"
+const usage = "usage: chameleon -- <cmd> [args...]\n\tchameleon reset"
 
 type args struct {
-	program    string   // The program name (e.g., "repalette")
+	program    string   // The program name (e.g., "chameleon")
 	subcommand string   // The subcommand to execute (e.g., "reset" or "--")
 	cmdArgs    []string // The command and its arguments to run after the `--` separator
 }
