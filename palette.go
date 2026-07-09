@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -144,7 +146,7 @@ type PaletteParser interface {
 	// Parse reads a palette file from the given io.Reader and returns a map of color indices to their corresponding hex colors
 	Parse(r io.Reader) (map[int]string, error)
 	// Extensions returns the file extensions that the parser can handle (e.g., ".json", ".yaml")
-	Extension() []string
+	Extensions() []string
 }
 
 // JSONParser implements the PaletteParser interface for parsing JSON palette files
@@ -182,6 +184,21 @@ func (JSONParser) Parse(r io.Reader) (map[int]string, error) {
 	}
 
 	return colors, nil
+}
+
+// List of supported palette parsers
+var parsers = []PaletteParser{
+	JSONParser{},
+}
+
+// ParserForExtension returns the appropriate PaletteParser for the given file extension
+func ParserForExtension(filepath string) (PaletteParser, error) {
+	for _, parser := range parsers {
+		if slices.Contains(parser.Extensions(), path.Ext(filepath)) {
+			return parser, nil
+		}
+	}
+	return nil, fmt.Errorf("unsupported palette format: %s", filepath)
 }
 
 // ----------------
