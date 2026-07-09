@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+
+	"github.com/Shresht7/chameleon/palette"
 )
 
 // Spawns cmdArgs[0] with cmdArgs[1:] as its arguments
@@ -14,7 +16,7 @@ func runPreview(cmdArgs []string) (int, error) {
 
 	// TODO: Add logic here to read the palette from a file and/or command-line args and update the terminal palette
 	// for now, just update cyan to a bright orange color as a proof of concept
-	if err := setPaletteColor(ColorEntry{Index: 6, Color: "#FF8800"}); err != nil {
+	if err := palette.SetPaletteColor(palette.ColorEntry{Index: 6, Color: "#FF8800"}); err != nil {
 		return exitError, err
 	}
 

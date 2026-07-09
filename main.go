@@ -3,6 +3,8 @@ package main
 import (
 	"fmt"
 	"os"
+
+	"github.com/Shresht7/chameleon/palette"
 )
 
 const (
@@ -85,12 +87,12 @@ func run(args *Args) (int, error) {
 // apply reads the palette file and applies the colors to the terminal
 func apply(args *Args) (int, error) {
 	// Parse the palette file to get the color mappings
-	colors, err := parsePaletteFile(args.palettePath)
+	colors, err := palette.ParsePaletteFile(args.palettePath)
 	if err != nil {
 		return exitError, err
 	}
 	// Emit the OSC 4 sequences to set the colors in the terminal
-	if err := setPaletteColor(colors...); err != nil {
+	if err := palette.SetPaletteColor(colors...); err != nil {
 		return exitError, err
 	}
 	return exitSuccess, nil
@@ -100,14 +102,14 @@ func apply(args *Args) (int, error) {
 func restore(args *Args) (int, error) {
 	// If no palette file is provided, emit OSC 104 to restore all colors to default
 	if args.palettePath == "" {
-		if err := restorePalette(); err != nil {
+		if err := palette.RestorePalette(); err != nil {
 			return exitError, err
 		}
 		return exitSuccess, nil
 	}
 
 	// If a palette file is provided, read it and emit OSC 104 only for those colors
-	colors, err := parsePaletteFile(args.palettePath)
+	colors, err := palette.ParsePaletteFile(args.palettePath)
 	if err != nil {
 		return exitError, err
 	}
@@ -117,7 +119,7 @@ func restore(args *Args) (int, error) {
 		indices[idx] = clr.Index
 	}
 
-	if err := restorePalette(indices...); err != nil {
+	if err := palette.RestorePalette(indices...); err != nil {
 		return exitError, err
 	}
 
