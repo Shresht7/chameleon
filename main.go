@@ -33,6 +33,12 @@ func run() int {
 		return exitSuccess
 	}
 
+	// If the version flag is set, print the version and exit successfully
+	if args.version {
+		printVersion()
+		return exitSuccess
+	}
+
 	// Dispatch based on the subcommand provided by the user
 	switch args.subcommand {
 
