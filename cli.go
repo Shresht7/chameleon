@@ -1,14 +1,31 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
-const usage = "usage: chameleon -- <cmd> [args...]\n\tchameleon reset"
+const help = `usage: chameleon <subcommand> -- <cmd> [args...]
+
+Commands:
+	apply   		Apply the colors from the specified palette file
+	restore   		Restore colors to default or from the specified palette file
+	watch   		Watch the palette file for changes and run the specified command with applied colors
+
+Options:
+	-h, --help		Show this help message`
+
+// Prints the help message to stdout
+func printHelp() {
+	fmt.Println(help)
+}
 
 type args struct {
 	program     string   // The program name (e.g., "chameleon")
 	subcommand  string   // The subcommand to execute (e.g., "apply", "restore", "watch")
 	palettePath string   // The path to the palette file
 	cmdArgs     []string // The command and its arguments to run after the `--` separator
+	help        bool     // Flag to indicate if help was requested
 }
 
 // parseArgs parses command-line arguments into the args struct
@@ -18,6 +35,10 @@ func parseArgs(argv []string) (args, error) {
 	}
 
 	parsed := args{program: argv[0], subcommand: argv[1]}
+
+	if slices.Contains(argv, "-h") || slices.Contains(argv, "--help") {
+		parsed.help = true
+	}
 
 	switch parsed.subcommand {
 	case "apply":

@@ -23,8 +23,14 @@ func run() int {
 	args, err := parseArgs(os.Args)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "[chameleon]:", err)
-		fmt.Fprintln(os.Stderr, usage)
+		fmt.Fprintln(os.Stderr, help)
 		return exitUsage
+	}
+
+	// If the help flag is set, print the help message and exit successfully
+	if args.help {
+		printHelp()
+		return exitSuccess
 	}
 
 	// Dispatch based on the subcommand provided by the user
@@ -48,7 +54,7 @@ func run() int {
 
 	default:
 		fmt.Fprintln(os.Stderr, "[chameleon]: unknown subcommand:", args.subcommand)
-		fmt.Fprintln(os.Stderr, usage)
+		fmt.Fprintln(os.Stderr, help)
 		return exitUsage
 
 	}
