@@ -33,12 +33,13 @@ func generateOsc4Sequence(index int, colorHex string) (string, error) {
 	}
 
 	// Validate the color hex string is a valid 6-digit hex color (e.g., "#RRGGBB" or "RRGGBB")
-	if err := validateColorHex(colorHex); err != nil {
+	normalizedHex, err := validateAndNormalizeColorHex(colorHex)
+	if err != nil {
 		return "", err
 	}
 
 	// Generate the OSC 4 sequence to remap the color palette index to the given color
-	return fmt.Sprintf("%s;%d;#%s%s", oscStart, index, colorHex, oscEnd), nil
+	return fmt.Sprintf("%s;%d;%s%s", oscStart, index, normalizedHex, oscEnd), nil
 }
 
 // Emit the OSC 104 sequence to reset the palette to default colors
@@ -54,16 +55,16 @@ func resetPalette() {
 // ----------------
 
 // Validates that the given color hex string is a valid 6-digit hex color (e.g., "#RRGGBB" or "RRGGBB")
-func validateColorHex(colorHex string) error {
+func validateAndNormalizeColorHex(colorHex string) (string, error) {
 	colorHex = strings.TrimPrefix(colorHex, "#") // Remove leading '#' if present
 	if len(colorHex) != 6 {
-		return fmt.Errorf("invalid color hex: %s", colorHex)
+		return "", fmt.Errorf("invalid color hex: %s", colorHex)
 	}
 
 	// Validate that we actually have hex-digits. OSC 4  will silently ignore invalid colors
 	// but it's better to fail loudly here
 	if _, err := strconv.ParseUint(colorHex, 16, 32); err != nil {
-		return fmt.Errorf("invalid color hex %q: %w", colorHex, err)
+		return "", fmt.Errorf("invalid color hex %q: %w", colorHex, err)
 	}
-	return nil
+	return fmt.Sprintf("#%s", colorHex), nil
 }
