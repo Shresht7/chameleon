@@ -42,10 +42,9 @@ func run() int {
 	// Dispatch based on the subcommand provided by the user
 	switch args.subcommand {
 
+	// Apply the palette colors to the terminal
 	case "apply":
-		// TODO: read palette file, emit OSC 4, exit
-		fmt.Println("[chameleon]: apply: UNIMPLEMENTED")
-		return exitSuccess
+		return apply(&args)
 
 	case "restore":
 		// TODO: if palette file is provided, read it
@@ -64,4 +63,20 @@ func run() int {
 		return exitUsage
 
 	}
+}
+
+// apply reads the palette file and applies the colors to the terminal
+func apply(args *Args) int {
+	// Parse the palette file to get the color mappings
+	colors, err := parsePaletteFile(args.palettePath)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "\x1b[31m[error]: %v\x1b[0m\n", err)
+		return exitError
+	}
+	// Emit the OSC 4 sequences to set the colors in the terminal
+	if err := setPaletteColor(colors...); err != nil {
+		fmt.Fprintf(os.Stderr, "\x1b[31m[error]: %v\x1b[0m\n", err)
+		return exitError
+	}
+	return exitSuccess
 }
