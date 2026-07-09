@@ -25,7 +25,6 @@ func setPaletteColor(index int, colorHex string) error {
 }
 
 // Generates the OSC 4 sequence for remapping a color palette index (0-255) to the given color ("#RRGGBB").
-// This function does not emit the sequence, it just returns it as a string
 func generateOsc4Sequence(index int, colorHex string) (string, error) {
 	// Validate the index is within the valid range (0-255)
 	if index < 0 || index > 255 {
@@ -44,10 +43,15 @@ func generateOsc4Sequence(index int, colorHex string) (string, error) {
 
 // Emit the OSC 104 sequence to reset the palette to default colors
 func resetPalette() {
+	fmt.Printf("%s", generateOsc104Sequence())
+}
+
+// Generates the OSC 104 sequence to reset the palette to default colors
+func generateOsc104Sequence() string {
 	// TODO: oscReset will reset every color in the palette, even those we didn't change.
 	// This should be fine for most use cases, but if we want to be more careful, we could track which colors we changed and only reset those
 	// to avoid clobbering any other colors that may have been changed by the user or other programs. For now, we'll just reset everything.
-	fmt.Printf("%s%s", osc104, oscEnd)
+	return fmt.Sprintf("%s%s", osc104, oscEnd)
 }
 
 // ----------------
