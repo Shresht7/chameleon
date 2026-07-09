@@ -1,9 +1,6 @@
 package main
 
-import (
-	"fmt"
-	"slices"
-)
+import "fmt"
 
 const version = "0.1.0"
 
@@ -51,27 +48,40 @@ type args struct {
 
 // parseArgs parses command-line arguments into the args struct
 func parseArgs(argv []string) (args, error) {
+	parsed := args{program: "chameleon"}
+	if len(argv) > 0 {
+		parsed.program = argv[0]
+	}
+
 	if len(argv) < 2 {
-		return args{}, fmt.Errorf("missing subcommand")
-	}
-
-	parsed := args{program: argv[0], subcommand: argv[1]}
-
-	if slices.Contains(argv, "-h") || slices.Contains(argv, "--help") {
 		parsed.help = true
+		return parsed, nil
 	}
 
-	if slices.Contains(argv, "-v") || slices.Contains(argv, "--version") {
-		parsed.version = true
+	// Scan for flags
+	for _, a := range argv[1:] {
+		if a == "-h" || a == "--help" {
+			parsed.help = true
+		}
+		if a == "-v" || a == "--version" {
+			parsed.version = true
+		}
 	}
+
+	// First positional arg is a flag, not a subcommand
+	if argv[1] == "-h" || argv[1] == "--help" || argv[1] == "-v" || argv[1] == "--version" {
+		return parsed, nil
+	}
+
+	parsed.subcommand = argv[1]
 
 	switch parsed.subcommand {
 	case "apply":
 		if len(argv) < 3 {
-			return args{}, fmt.Errorf("missing palette path")
+			return args{}, fmt.Errorf("'apply' requires a palette path")
 		}
 		if len(argv) > 3 {
-			return args{}, fmt.Errorf("unexpected arguments: %v", argv[3:])
+			return args{}, fmt.Errorf("unexpected arguments after 'apply': %v", argv[3:])
 		}
 		parsed.palettePath = argv[2]
 
@@ -80,30 +90,26 @@ func parseArgs(argv []string) (args, error) {
 			parsed.palettePath = argv[2]
 		}
 		if len(argv) > 3 {
-			return args{}, fmt.Errorf("unexpected arguments: %v", argv[3:])
+			return args{}, fmt.Errorf("unexpected arguments after 'restore': %v", argv[3:])
 		}
 
 	case "watch":
 		if len(argv) < 3 {
-			return args{}, fmt.Errorf("missing palette path")
+			return args{}, fmt.Errorf("'watch' requires a palette path")
 		}
 		parsed.palettePath = argv[2]
-
-		splitIndex := -1
 		for i := 3; i < len(argv); i++ {
 			if argv[i] == "--" {
-				splitIndex = i
+				parsed.cmdArgs = argv[i+1:]
 				break
 			}
 		}
-		if splitIndex != -1 {
-			parsed.cmdArgs = argv[splitIndex+1:]
-		} else if len(argv) > 3 {
-			return args{}, fmt.Errorf("unexpected arguments: %v", argv[3:])
+		if parsed.cmdArgs == nil && len(argv) > 3 {
+			return args{}, fmt.Errorf("unexpected arguments after 'watch': use -- to separate the command")
 		}
 
 	default:
-		return args{}, fmt.Errorf("unknown subcommand: %s", parsed.subcommand)
+		return args{}, fmt.Errorf("unknown command: %s", parsed.subcommand)
 	}
 
 	return parsed, nil

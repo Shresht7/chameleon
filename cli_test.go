@@ -104,14 +104,14 @@ func TestParseArgs(t *testing.T) {
 
 		// error cases
 		{
-			name:    "no subcommand",
-			argv:    []string{"chameleon"},
-			wantErr: true,
+			name: "no subcommand shows help",
+			argv: []string{"chameleon"},
+			want: args{program: "chameleon", help: true},
 		},
 		{
-			name:    "empty argv",
-			argv:    []string{},
-			wantErr: true,
+			name: "empty argv shows help",
+			argv: []string{},
+			want: args{program: "chameleon", help: true},
 		},
 		{
 			name:    "unknown subcommand",
