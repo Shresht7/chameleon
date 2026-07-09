@@ -14,11 +14,15 @@ const (
 	osc104   = "\033]104" // Start of the OSC 104 sequence
 )
 
-// ColorEntry represents a color palette entry with an index (0-255) and a color in hex format ("#RRGGBB").
+// ColorEntry represents a color palette entry with an index (0-255) and a color in hex format ("#RRGGBB")
 type ColorEntry struct {
 	Index int    // The color palette index (0-255)
 	Color string // The color in hex format (e.g., "#RRGGBB")
 }
+
+// ----------
+// SET: OSC 4
+// ----------
 
 // Emits a OSC 4 sequence to remap the given colors
 //
@@ -72,17 +76,41 @@ func generateOsc4Sequence(colors ...ColorEntry) (string, error) {
 	return seqBuilder.String(), nil
 }
 
+// ----------------
+// RESTORE: OSC 104
+// ----------------
+
 // Emit the OSC 104 sequence to reset the palette to default colors
-func resetPalette() {
-	os.Stdout.WriteString(generateOsc104Sequence()) // Write the OSC 104 sequence to stdout
+func restorePalette(indices ...int) error {
+	seq, err := generateOsc104Sequence(indices...)
+	if err != nil {
+		return err
+	}
+	os.Stdout.WriteString(seq) // Write the OSC 104 sequence to stdout
+	return nil
 }
 
 // Generates the OSC 104 sequence to reset the palette to default colors
-func generateOsc104Sequence() string {
-	// TODO: oscReset will reset every color in the palette, even those we didn't change.
-	// This should be fine for most use cases, but if we want to be more careful, we could track which colors we changed and only reset those
-	// to avoid clobbering any other colors that may have been changed by the user or other programs. For now, we'll just reset everything.
-	return fmt.Sprintf("%s%s", osc104, oscEnd)
+func generateOsc104Sequence(indices ...int) (string, error) {
+	// Reset all colors if no specific indices are provided
+	if len(indices) == 0 {
+		return osc104 + oscEnd, nil
+	}
+
+	var seqBuilder strings.Builder
+	seqBuilder.WriteString(osc104) // Start the OSC 104 sequence
+
+	for _, index := range indices {
+		// Validate the index is within the valid range (0-255)
+		if index < 0 || index > 255 {
+			return "", fmt.Errorf("invalid color index: %d", index)
+		}
+		seqBuilder.WriteString(fmt.Sprintf(";%d", index)) // Append the index to the sequence
+	}
+
+	seqBuilder.WriteString(oscEnd) // End the OSC 104 sequence
+
+	return seqBuilder.String(), nil
 }
 
 // ----------------

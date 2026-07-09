@@ -2,35 +2,9 @@ package main
 
 import "testing"
 
-func TestValidateAndNormalizeColorHex(t *testing.T) {
-	testCases := []struct {
-		desc    string
-		color   string
-		want    string
-		wantErr bool
-	}{
-		{"valid hex with #", "#3e92ed", "#3e92ed", false},
-		{"valid hex without #", "ff9e17", "#ff9e17", false},
-		{"invalid hex too short", "#FFF", "", true},
-		{"invalid hex too long", "#FFFFFFFF", "", true},
-		{"invalid hex non-hex characters", "#GGHHII", "", true},
-		{"valid hex lowercase", "#abcdef", "#abcdef", false},
-		{"valid hex mixed case", "#AbCdEf", "#AbCdEf", false},
-	}
-
-	for _, testCase := range testCases {
-		t.Run(testCase.desc, func(t *testing.T) {
-			got, err := validateAndNormalizeColorHex(testCase.color)
-			if (err != nil) != testCase.wantErr {
-				t.Errorf("validateAndNormalizeColorHex(%q) error = %v, wantErr %v", testCase.color, err, testCase.wantErr)
-				return
-			}
-			if got != testCase.want {
-				t.Errorf("validateAndNormalizeColorHex(%q) = %q, want %q", testCase.color, got, testCase.want)
-			}
-		})
-	}
-}
+// ----------
+// SET: OSC 4
+// ----------
 
 func TestGenerateOsc4Sequence(t *testing.T) {
 	testCases := []struct {
@@ -115,6 +89,73 @@ func TestGenerateOsc4Sequence(t *testing.T) {
 			}
 			if got != testCase.want {
 				t.Errorf("generateOsc4Sequence(%v) = %q, want %q", testCase.colors, got, testCase.want)
+			}
+		})
+	}
+}
+
+// ----------------
+// RESTORE: OSC 104
+// ----------------
+
+func TestGenerateOsc104Sequence(t *testing.T) {
+	testCases := []struct {
+		desc    string
+		indices []int
+		want    string
+		wantErr bool
+	}{
+		{"reset all colors", []int{}, "\033]104\033\\", false},
+		{"reset one specific color", []int{0}, "\033]104;0\033\\", false},
+		{"reset multiple specific colors", []int{0, 1, 2}, "\033]104;0;1;2\033\\", false},
+		{"invalid color index (overflow)", []int{256}, "", true},
+		{"invalid color index (negative)", []int{-1}, "", true},
+		{"mixed valid and invalid indices", []int{0, 256}, "", true},
+	}
+
+	for _, testCase := range testCases {
+		t.Run(testCase.desc, func(t *testing.T) {
+			got, err := generateOsc104Sequence(testCase.indices...)
+			if (err != nil) != testCase.wantErr {
+				t.Errorf("generateOsc104Sequence(%v) error = %v, wantErr %v", testCase.indices, err, testCase.wantErr)
+				return
+			}
+			if got != testCase.want {
+				t.Errorf("generateOsc104Sequence(%v) = %q, want %q", testCase.indices, got, testCase.want)
+			}
+		})
+	}
+}
+
+// ----------------
+// HELPER FUNCTIONS
+// ----------------
+
+func TestValidateAndNormalizeColorHex(t *testing.T) {
+	testCases := []struct {
+		desc    string
+		color   string
+		want    string
+		wantErr bool
+	}{
+		{"valid hex with #", "#3e92ed", "#3e92ed", false},
+		{"valid hex without #", "ff9e17", "#ff9e17", false},
+		{"invalid hex too short", "#FFF", "", true},
+		{"invalid hex too long", "#FFFFFFFF", "", true},
+		{"invalid hex non-hex characters", "#GGHHII", "", true},
+		{"valid hex lowercase", "#abcdef", "#abcdef", false},
+		{"valid hex mixed case", "#AbCdEf", "#AbCdEf", false},
+	}
+
+	for _, testCase := range testCases {
+		t.Run(testCase.desc, func(t *testing.T) {
+			got, err := validateAndNormalizeColorHex(testCase.color)
+			if (err != nil) != testCase.wantErr {
+				t.Errorf("validateAndNormalizeColorHex(%q) error = %v, wantErr %v", testCase.color, err, testCase.wantErr)
+				return
+			}
+			if got != testCase.want {
+				t.Errorf("validateAndNormalizeColorHex(%q) = %q, want %q", testCase.color, got, testCase.want)
 			}
 		})
 	}

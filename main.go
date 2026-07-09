@@ -31,7 +31,7 @@ func run() int {
 	switch args.subcommand {
 
 	case "reset":
-		resetPalette() // Reset the terminal palette to default colors
+		restorePalette() // Reset the terminal palette to default colors
 		return exitSuccess
 
 	case "--":
