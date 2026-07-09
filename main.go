@@ -30,17 +30,21 @@ func run() int {
 	// Dispatch based on the subcommand provided by the user
 	switch args.subcommand {
 
-	case "reset":
-		restorePalette() // Reset the terminal palette to default colors
+	case "apply":
+		// TODO: read palette file, emit OSC 4, exit
+		fmt.Println("[chameleon]: apply: UNIMPLEMENTED")
 		return exitSuccess
 
-	case "--":
-		code, err := runPreview(args.cmdArgs) // Run the preview command with the remaining arguments
-		if err != nil {
-			fmt.Fprintln(os.Stderr, "[chameleon]:", err)
-			return exitError
-		}
-		return code
+	case "restore":
+		// TODO: if palette file is provided, read it
+		// and emit OSC 104 for those colors, else emit OSC 104 to restore everything
+		fmt.Println("[chameleon]: restore: UNIMPLEMENTED")
+		return exitSuccess
+
+	case "watch":
+		// TODO: read palette file, apply colors, spawn child + fsnotify reload
+		fmt.Println("[chameleon]: watch: UNIMPLEMENTED")
+		return exitSuccess
 
 	default:
 		fmt.Fprintln(os.Stderr, "[chameleon]: unknown subcommand:", args.subcommand)
