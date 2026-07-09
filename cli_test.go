@@ -78,6 +78,30 @@ func TestParseArgs(t *testing.T) {
 			wantErr: true,
 		},
 
+		// help flag
+		{
+			name: "help flag (short)",
+			argv: []string{"chameleon", "-h"},
+			want: args{program: "chameleon", help: true},
+		},
+		{
+			name: "help flag (long)",
+			argv: []string{"chameleon", "--help"},
+			want: args{program: "chameleon", help: true},
+		},
+
+		// version flag
+		{
+			name: "version flag (short)",
+			argv: []string{"chameleon", "-v"},
+			want: args{program: "chameleon", version: true},
+		},
+		{
+			name: "version flag (long)",
+			argv: []string{"chameleon", "--version"},
+			want: args{program: "chameleon", version: true},
+		},
+
 		// error cases
 		{
 			name:    "no subcommand",
