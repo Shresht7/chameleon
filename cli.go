@@ -7,7 +7,11 @@ import (
 
 const version = "0.1.0"
 
-const help = `usage: chameleon <subcommand> -- <cmd> [args...]
+const help = `chameleon
+
+change the terminal colors on a whim
+
+usage: chameleon <subcommand> -- <cmd> [args...]
 
 Commands:
 	apply   		Apply the colors from the specified palette file
