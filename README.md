@@ -89,6 +89,8 @@ Keys are numeric color codes (0-255) or named colors (e.g., `red`, `brightGreen`
 ## 📕 Reference
 
 - [Ghostty Docs: OSC 4](https://ghostty.org/docs/vt/osc/4)
+- [Ghostty Docs: Sequences](https://ghostty.org/docs/vt/concepts/sequences)
+- [Ghostty Docs: Colors](https://ghostty.org/docs/vt/concepts/colors)
 
 ---
 
