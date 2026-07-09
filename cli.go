@@ -8,7 +8,7 @@ const help = `chameleon
 
 change the terminal colors on a whim
 
-usage: chameleon <subcommand> -- <cmd> [args...]
+usage: chameleon <subcommand> [args...]
 
 Commands:
 	apply   		Apply the colors from the specified palette file
@@ -18,10 +18,13 @@ Commands:
 Options:
 	-h, --help		Show this help message
 	-v, --version	Show the version of chameleon
-	
-Notes:
-	-- is used to separate the palette file from the command to run. For example:
-		chameleon watch palette.json -- my_command arg1 arg2 ...`
+
+Examples:
+	chameleon apply palette.json
+	chameleon restore
+	chameleon restore palette.json
+	chameleon watch palette.json
+	chameleon watch palette.json -- my_command arg1 arg2`
 
 // Prints the help message to stdout
 func printHelp() {
@@ -106,16 +109,20 @@ func parseArgs(argv []string) (Args, error) {
 				break
 			}
 		}
+
 		if splitIndex == -1 {
-			return Args{}, fmt.Errorf("'watch' requires a command after --")
+			if len(argv) > 3 {
+				return Args{}, fmt.Errorf("unexpected arguments: %v", argv[3:])
+			}
+		} else {
+			if splitIndex > 3 {
+				return Args{}, fmt.Errorf("unexpected arguments before --: %v", argv[3:splitIndex])
+			}
+			if len(argv) <= splitIndex+1 {
+				return Args{}, fmt.Errorf("missing command after --")
+			}
+			parsed.cmdArgs = argv[splitIndex+1:]
 		}
-		if splitIndex > 3 {
-			return Args{}, fmt.Errorf("unexpected arguments before --: %v", argv[3:splitIndex])
-		}
-		if len(argv) <= splitIndex+1 {
-			return Args{}, fmt.Errorf("missing command after --")
-		}
-		parsed.cmdArgs = argv[splitIndex+1:]
 
 	default:
 		return Args{}, fmt.Errorf("unknown command: %s", parsed.subcommand)

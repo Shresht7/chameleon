@@ -53,9 +53,9 @@ func TestParseArgs(t *testing.T) {
 
 		// watch
 		{
-			name:    "watch standalone without command errors",
-			argv:    []string{"chameleon", "watch", "palette.json"},
-			wantErr: true,
+			name: "watch standalone",
+			argv: []string{"chameleon", "watch", "palette.json"},
+			want: Args{program: "chameleon", subcommand: "watch", paletteFile: "palette.json"},
 		},
 		{
 			name: "watch with command",

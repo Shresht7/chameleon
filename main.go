@@ -124,13 +124,8 @@ func restore(args *Args) (int, error) {
 	return exitSuccess, nil
 }
 
-// watch starts a child process and watches for changes in the palette file to re-apply colors
+// watch applies the palette and watches for changes in the palette file to re-apply colors
 func watch(args *Args) (int, error) {
-
-	// If no command is provided to watch, return a usage error
-	if len(args.cmdArgs) == 0 {
-		return exitUsage, fmt.Errorf("no command provided to watch")
-	}
 
 	// Parse the palette file
 	colors, err := palette.ParsePaletteFile(args.paletteFile)

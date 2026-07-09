@@ -30,23 +30,25 @@ func runWatch(filepath string, cmdArgs []string) (int, error) {
 		return exitError, err
 	}
 
-	// Spawn the child process
-	child, err := StartProcess(cmdArgs)
-	if err != nil {
-		return exitError, err
-	}
-
 	// Set up signal handling for graceful shutdown on SIGINT or SIGTERM
 	sigChan := make(chan os.Signal, 1)
 	signal.Notify(sigChan, os.Interrupt, syscall.SIGTERM)
 	defer signal.Stop(sigChan)
 
-	// Channel to signal when child exits
-	done := make(chan int, 1)
-	go func() {
-		code, _ := WaitProcess(child)
-		done <- code
-	}()
+	// Conditionally spawn the child process
+	var child *exec.Cmd
+	var done chan int
+	if len(cmdArgs) > 0 {
+		child, err = StartProcess(cmdArgs)
+		if err != nil {
+			return exitError, err
+		}
+		done = make(chan int, 1)
+		go func() {
+			code, _ := WaitProcess(child)
+			done <- code
+		}()
+	}
 
 	// Debounce timer for file write events
 	var debounce *time.Timer
@@ -60,7 +62,9 @@ func runWatch(filepath string, cmdArgs []string) (int, error) {
 
 		// Handle termination signals
 		case <-sigChan:
-			child.Process.Kill()
+			if child != nil {
+				child.Process.Kill()
+			}
 			return exitSuccess, nil
 
 		// Handle child process exit
