@@ -22,7 +22,7 @@ func run() int {
 	// Parse the command-line arguments
 	args, err := parseArgs(os.Args)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "[chameleon]:", err)
+		fmt.Fprintf(os.Stderr, "\x1b[31m[error]: %v\x1b[0m\n\n", err)
 		fmt.Fprintln(os.Stderr, help)
 		return exitUsage
 	}
