@@ -63,10 +63,7 @@ func run(args *Args) (int, error) {
 		return apply(args)
 
 	case "restore":
-		// TODO: if palette file is provided, read it
-		// and emit OSC 104 for those colors, else emit OSC 104 to restore everything
-		fmt.Println("[chameleon]: restore: UNIMPLEMENTED")
-		return exitSuccess, nil
+		return restore(args)
 
 	case "watch":
 		// TODO: read palette file, apply colors, spawn child + fsnotify reload
@@ -96,6 +93,34 @@ func apply(args *Args) (int, error) {
 	if err := setPaletteColor(colors...); err != nil {
 		return exitError, err
 	}
+	return exitSuccess, nil
+}
+
+// restore restores the terminal colors to their default values
+func restore(args *Args) (int, error) {
+	// If no palette file is provided, emit OSC 104 to restore all colors to default
+	if args.palettePath == "" {
+		if err := restorePalette(); err != nil {
+			return exitError, err
+		}
+		return exitSuccess, nil
+	}
+
+	// If a palette file is provided, read it and emit OSC 104 only for those colors
+	colors, err := parsePaletteFile(args.palettePath)
+	if err != nil {
+		return exitError, err
+	}
+
+	indices := make([]int, len(colors))
+	for idx, clr := range colors {
+		indices[idx] = clr.Index
+	}
+
+	if err := restorePalette(indices...); err != nil {
+		return exitError, err
+	}
+
 	return exitSuccess, nil
 }
 
