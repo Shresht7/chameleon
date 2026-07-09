@@ -74,7 +74,7 @@ func generateOsc4Sequence(colors ...ColorEntry) (string, error) {
 
 // Emit the OSC 104 sequence to reset the palette to default colors
 func resetPalette() {
-	fmt.Printf("%s", generateOsc104Sequence())
+	os.Stdout.WriteString(generateOsc104Sequence()) // Write the OSC 104 sequence to stdout
 }
 
 // Generates the OSC 104 sequence to reset the palette to default colors
