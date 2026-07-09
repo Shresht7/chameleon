@@ -53,9 +53,9 @@ func TestParseArgs(t *testing.T) {
 
 		// watch
 		{
-			name: "watch standalone (no command)",
-			argv: []string{"chameleon", "watch", "palette.json"},
-			want: Args{program: "chameleon", subcommand: "watch", palettePath: "palette.json"},
+			name:    "watch standalone without command errors",
+			argv:    []string{"chameleon", "watch", "palette.json"},
+			wantErr: true,
 		},
 		{
 			name: "watch with command",
@@ -75,6 +75,11 @@ func TestParseArgs(t *testing.T) {
 		{
 			name:    "watch extra args before --",
 			argv:    []string{"chameleon", "watch", "palette.json", "extra"},
+			wantErr: true,
+		},
+		{
+			name:    "watch missing command after --",
+			argv:    []string{"chameleon", "watch", "palette.json", "--"},
 			wantErr: true,
 		},
 
