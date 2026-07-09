@@ -7,7 +7,6 @@ import (
 	"os"
 	"path"
 	"slices"
-	"sort"
 	"strconv"
 	"strings"
 )
@@ -68,19 +67,12 @@ func generateOsc4Sequence(colors ...ColorEntry) (string, error) {
 		return "", nil
 	}
 
-	// Sort the colors by their index to ensure the OSC 4 sequence is emitted in order
-	sortedColors := make([]ColorEntry, len(colors))
-	copy(sortedColors, colors) // Create a copy of the colors slice to avoid modifying the original
-	sort.Slice(sortedColors, func(i, j int) bool {
-		return sortedColors[i].Index < sortedColors[j].Index
-	})
-
 	// Use a strings.Builder for efficient string concatenation
 	var seqBuilder strings.Builder
 	seqBuilder.WriteString(oscStart) // Start the OSC 4 sequence
 
-	for _, color := range sortedColors {
-		// Validate the index is within the valid range (0-255)
+	for _, color := range colors {
+		// Validate the color index is within the valid range (0-255)
 		if color.Index < 0 || color.Index > 255 {
 			return "", fmt.Errorf("invalid color index: %d", color.Index)
 		}
@@ -143,8 +135,8 @@ func generateOsc104Sequence(indices ...int) (string, error) {
 
 // PaletteParser defines the interface for parsing palette files of different formats (e.g., JSON, YAML, etc.)
 type PaletteParser interface {
-	// Parse reads a palette file from the given io.Reader and returns a map of color indices to their corresponding hex colors
-	Parse(r io.Reader) (map[int]string, error)
+	// Parse reads a palette file from the given io.Reader and returns the color palette
+	Parse(r io.Reader) ([]ColorEntry, error)
 	// Extensions returns the file extensions that the parser can handle (e.g., ".json", ".yaml")
 	Extensions() []string
 }
@@ -157,15 +149,15 @@ func (JSONParser) Extensions() []string {
 	return []string{".json"}
 }
 
-// Parse reads a JSON palette file and returns a map of color indices to their corresponding hex colors
-func (JSONParser) Parse(r io.Reader) (map[int]string, error) {
+// Parse reads a JSON palette file and returns the color palette
+func (JSONParser) Parse(r io.Reader) ([]ColorEntry, error) {
 	var raw map[string]string
 	if err := json.NewDecoder(r).Decode(&raw); err != nil {
 		return nil, fmt.Errorf("failed to decode JSON: %w", err)
 	}
 
-	// A map to hold the resolved color indices and their corresponding hex colors
-	colors := make(map[int]string, len(raw))
+	// Build the color entries from the resolved key-value pairs
+	colors := make([]ColorEntry, 0, len(raw))
 	for key, hex := range raw {
 
 		// Resolve the color key (either a named color or a numeric index) to its corresponding palette index (0-255)
@@ -174,13 +166,13 @@ func (JSONParser) Parse(r io.Reader) (map[int]string, error) {
 			return nil, fmt.Errorf("invalid color index %q: %w", key, err)
 		}
 
-		// Validate and normalize the color hex string before storing it in the map
+		// Validate and normalize the color hex string
 		normalized, err := validateAndNormalizeColorHex(hex)
 		if err != nil {
 			return nil, fmt.Errorf("invalid color hex %q for index %d: %w", hex, index, err)
 		}
 
-		colors[index] = normalized // Store the normalized hex color in the map with the resolved index
+		colors = append(colors, ColorEntry{Index: index, Color: normalized})
 	}
 
 	return colors, nil
@@ -218,21 +210,11 @@ func parsePaletteFile(filepath string) ([]ColorEntry, error) {
 	defer file.Close()
 
 	// Parse the palette file using the selected parser
-	raw, err := parser.Parse(file)
+	colors, err := parser.Parse(file)
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse palette file %q: %w", filepath, err)
 	}
 
-	// Convert the parsed map of color indices to a slice of ColorEntry structs for further processing
-	colors := make([]ColorEntry, 0, len(raw))
-	for idx, hex := range raw {
-		colors = append(colors, ColorEntry{Index: idx, Color: hex})
-	}
-
-	// Sort the colors by their index to ensure consistent ordering
-	sort.Slice(colors, func(i, j int) bool {
-		return colors[i].Index < colors[j].Index
-	})
 	return colors, nil
 }
 
