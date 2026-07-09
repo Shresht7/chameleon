@@ -7,9 +7,11 @@ import (
 )
 
 const (
-	oscStart = "\033]4"   // Start of the OSC 4 sequence
-	oscEnd   = "\033\\"   // End of the OSC 4 sequence
-	osc104   = "\033]104" // Start of the OSC 104 sequence
+	ESC      = "\033"      // Escape character
+	OSC      = ESC + "]"   // OSC sequence prefix
+	OSC4     = OSC + "4"   // OSC 4 sequence prefix
+	OSC104   = OSC + "104" // OSC 104 sequence prefix
+	OSC_TERM = ESC + "\\"  // String Terminator
 )
 
 // ----------
@@ -38,7 +40,7 @@ func generateOsc4Sequence(colors ...ColorEntry) (string, error) {
 
 	// Use a strings.Builder for efficient string concatenation
 	var seqBuilder strings.Builder
-	seqBuilder.WriteString(oscStart) // Start the OSC 4 sequence
+	seqBuilder.WriteString(OSC4) // Start the OSC 4 sequence
 
 	for _, color := range colors {
 		// Validate the color index is within the valid range (0-255)
@@ -56,7 +58,7 @@ func generateOsc4Sequence(colors ...ColorEntry) (string, error) {
 		fmt.Fprintf(&seqBuilder, ";%d;%s", color.Index, normalizedHex)
 	}
 
-	seqBuilder.WriteString(oscEnd) // End the OSC 4 sequence
+	seqBuilder.WriteString(OSC_TERM) // OSC Terminator (ST) to end the sequence
 
 	return seqBuilder.String(), nil
 }
@@ -79,11 +81,11 @@ func RestorePalette(indices ...int) error {
 func generateOsc104Sequence(indices ...int) (string, error) {
 	// Reset all colors if no specific indices are provided
 	if len(indices) == 0 {
-		return osc104 + oscEnd, nil
+		return OSC104 + OSC_TERM, nil
 	}
 
 	var seqBuilder strings.Builder
-	seqBuilder.WriteString(osc104) // Start the OSC 104 sequence
+	seqBuilder.WriteString(OSC104) // Start the OSC 104 sequence
 
 	for _, index := range indices {
 		// Validate the index is within the valid range (0-255)
@@ -93,7 +95,7 @@ func generateOsc104Sequence(indices ...int) (string, error) {
 		fmt.Fprintf(&seqBuilder, ";%d", index) // Append the index to the sequence
 	}
 
-	seqBuilder.WriteString(oscEnd) // End the OSC 104 sequence
+	seqBuilder.WriteString(OSC_TERM) // OSC Terminator (ST) to end the sequence
 
 	return seqBuilder.String(), nil
 }
