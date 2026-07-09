@@ -40,7 +40,7 @@ func printVersion() {
 type Args struct {
 	program     string   // The program name (e.g., "chameleon")
 	subcommand  string   // The subcommand to execute (e.g., "apply", "restore", "watch")
-	palettePath string   // The path to the palette file
+	paletteFile string   // The path to the palette file
 	cmdArgs     []string // The command and its arguments to run after the `--` separator
 	help        bool     // Flag to indicate if help was requested
 	version     bool     // Flag to indicate if version info was requested
@@ -83,11 +83,11 @@ func parseArgs(argv []string) (Args, error) {
 		if len(argv) > 3 {
 			return Args{}, fmt.Errorf("unexpected arguments after 'apply': %v", argv[3:])
 		}
-		parsed.palettePath = argv[2]
+		parsed.paletteFile = argv[2]
 
 	case "restore":
 		if len(argv) >= 3 && argv[2] != "." {
-			parsed.palettePath = argv[2]
+			parsed.paletteFile = argv[2]
 		}
 		if len(argv) > 3 {
 			return Args{}, fmt.Errorf("unexpected arguments after 'restore': %v", argv[3:])
@@ -97,7 +97,7 @@ func parseArgs(argv []string) (Args, error) {
 		if len(argv) < 3 {
 			return Args{}, fmt.Errorf("'watch' requires a palette path")
 		}
-		parsed.palettePath = argv[2]
+		parsed.paletteFile = argv[2]
 
 		splitIndex := -1
 		for i := 3; i < len(argv); i++ {

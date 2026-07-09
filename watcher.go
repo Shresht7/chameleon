@@ -95,8 +95,8 @@ func runWatch(filepath string, cmdArgs []string) (int, error) {
 }
 
 // reloadPalette reads the palette file and re-applies the colors to the terminal
-func reloadPalette(palettepath string) {
-	colors, err := palette.ParsePaletteFile(palettepath)
+func reloadPalette(file string) {
+	colors, err := palette.ParsePaletteFile(file)
 	if err != nil {
 		return
 	}

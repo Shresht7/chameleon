@@ -16,7 +16,7 @@ func TestParseArgs(t *testing.T) {
 		{
 			name: "apply with palette file",
 			argv: []string{"chameleon", "apply", "palette.json"},
-			want: Args{program: "chameleon", subcommand: "apply", palettePath: "palette.json"},
+			want: Args{program: "chameleon", subcommand: "apply", paletteFile: "palette.json"},
 		},
 		{
 			name:    "apply missing palette path",
@@ -43,7 +43,7 @@ func TestParseArgs(t *testing.T) {
 		{
 			name: "restore with palette file resets specific colors",
 			argv: []string{"chameleon", "restore", "palette.json"},
-			want: Args{program: "chameleon", subcommand: "restore", palettePath: "palette.json"},
+			want: Args{program: "chameleon", subcommand: "restore", paletteFile: "palette.json"},
 		},
 		{
 			name:    "restore extra args",
@@ -60,12 +60,12 @@ func TestParseArgs(t *testing.T) {
 		{
 			name: "watch with command",
 			argv: []string{"chameleon", "watch", "palette.json", "--", "htop"},
-			want: Args{program: "chameleon", subcommand: "watch", palettePath: "palette.json", cmdArgs: []string{"htop"}},
+			want: Args{program: "chameleon", subcommand: "watch", paletteFile: "palette.json", cmdArgs: []string{"htop"}},
 		},
 		{
 			name: "watch with command and args",
 			argv: []string{"chameleon", "watch", "palette.json", "--", "ls", "-la"},
-			want: Args{program: "chameleon", subcommand: "watch", palettePath: "palette.json", cmdArgs: []string{"ls", "-la"}},
+			want: Args{program: "chameleon", subcommand: "watch", paletteFile: "palette.json", cmdArgs: []string{"ls", "-la"}},
 		},
 		{
 			name:    "watch missing palette path",

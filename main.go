@@ -85,7 +85,7 @@ func run(args *Args) (int, error) {
 // apply reads the palette file and applies the colors to the terminal
 func apply(args *Args) (int, error) {
 	// Parse the palette file to get the color mappings
-	colors, err := palette.ParsePaletteFile(args.palettePath)
+	colors, err := palette.ParsePaletteFile(args.paletteFile)
 	if err != nil {
 		return exitError, err
 	}
@@ -99,7 +99,7 @@ func apply(args *Args) (int, error) {
 // restore restores the terminal colors to their default values
 func restore(args *Args) (int, error) {
 	// If no palette file is provided, emit OSC 104 to restore all colors to default
-	if args.palettePath == "" {
+	if args.paletteFile == "" {
 		if err := palette.RestorePalette(); err != nil {
 			return exitError, err
 		}
@@ -107,7 +107,7 @@ func restore(args *Args) (int, error) {
 	}
 
 	// If a palette file is provided, read it and emit OSC 104 only for those colors
-	colors, err := palette.ParsePaletteFile(args.palettePath)
+	colors, err := palette.ParsePaletteFile(args.paletteFile)
 	if err != nil {
 		return exitError, err
 	}
@@ -133,7 +133,7 @@ func watch(args *Args) (int, error) {
 	}
 
 	// Parse the palette file
-	colors, err := palette.ParsePaletteFile(args.palettePath)
+	colors, err := palette.ParsePaletteFile(args.paletteFile)
 	if err != nil {
 		return exitError, err
 	}
@@ -145,7 +145,7 @@ func watch(args *Args) (int, error) {
 
 	// Start the file watcher to monitor changes in the palette file
 	// and re-apply the colors when the file is modified
-	return runWatch(args.palettePath, args.cmdArgs)
+	return runWatch(args.paletteFile, args.cmdArgs)
 }
 
 // -------
