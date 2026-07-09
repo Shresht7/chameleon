@@ -20,6 +20,26 @@ type ColorEntry struct {
 	Color string // The color in hex format (e.g., "#RRGGBB")
 }
 
+// Named colors mapping to their corresponding palette indices
+var namedColors = map[string]int{
+	"black":         0,
+	"red":           1,
+	"green":         2,
+	"yellow":        3,
+	"blue":          4,
+	"magenta":       5,
+	"cyan":          6,
+	"white":         7,
+	"brightblack":   8,
+	"brightred":     9,
+	"brightgreen":   10,
+	"brightyellow":  11,
+	"brightblue":    12,
+	"brightmagenta": 13,
+	"brightcyan":    14,
+	"brightwhite":   15,
+}
+
 // ----------
 // SET: OSC 4
 // ----------
