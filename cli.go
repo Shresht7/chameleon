@@ -98,15 +98,24 @@ func parseArgs(argv []string) (Args, error) {
 			return Args{}, fmt.Errorf("'watch' requires a palette path")
 		}
 		parsed.palettePath = argv[2]
+
+		splitIndex := -1
 		for i := 3; i < len(argv); i++ {
 			if argv[i] == "--" {
-				parsed.cmdArgs = argv[i+1:]
+				splitIndex = i
 				break
 			}
 		}
-		if parsed.cmdArgs == nil && len(argv) > 3 {
-			return Args{}, fmt.Errorf("unexpected arguments after 'watch': use -- to separate the command")
+		if splitIndex == -1 {
+			return Args{}, fmt.Errorf("'watch' requires a command after --")
 		}
+		if splitIndex > 3 {
+			return Args{}, fmt.Errorf("unexpected arguments before --: %v", argv[3:splitIndex])
+		}
+		if len(argv) <= splitIndex+1 {
+			return Args{}, fmt.Errorf("missing command after --")
+		}
+		parsed.cmdArgs = argv[splitIndex+1:]
 
 	default:
 		return Args{}, fmt.Errorf("unknown command: %s", parsed.subcommand)
