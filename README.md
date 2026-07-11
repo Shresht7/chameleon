@@ -2,21 +2,7 @@
 
 Change the terminal color palette on the fly.
 
----
-
-`chameleon` uses **OSC 4** (Operating System Command 4) escape sequences, a standard VT terminal protocol for dynamically modifying the terminal's color palette. When you run `chameleon apply`, it sends a single combined sequence: `ESC ] 4 ; <index1> ; <color1> ; <index2> ; <color2> ... ESC \`, telling the terminal to remap those color slots. The **OSC 104** sequence resets colors to their defaults. These sequences are widely supported and require no terminal restart; the changes take effect immediately.
-
-`OSC 4` / `OSC 104` are standard VT sequences supported by most modern terminals, including:
-
-- [Ghostty](https://ghostty.org)
-- [Kitty](https://sw.kovidgoyal.net/kitty/)
-- [iTerm2](https://iterm2.com)
-- [WezTerm](https://wezterm.org/)
-- [Windows Terminal](https://github.com/microsoft/terminal)
-- [Alacritty](https://alacritty.org)
-- [tmux](https://github.com/tmux/tmux) (with appropriate `allow-passthrough` settings)
-
-On terminals that don't support these sequences, they are silently ignored; no errors, no visible effect.
+⚠️ WORK IN PROGRESS ⚠️
 
 ---
 
@@ -108,6 +94,25 @@ Keys are numeric color codes (0-255) or named colors (e.g., `red`, `brightGreen`
 | `brightMagenta` | 13         |
 | `brightCyan`    | 14         |
 | `brightWhite`   | 15         |
+
+---
+
+## How It Works
+
+`chameleon` uses **OSC 4** (Operating System Command 4) escape sequences, a standard VT terminal protocol for dynamically modifying the terminal's color palette. When you run `chameleon apply`, it sends a single combined sequence: `ESC ] 4 ; <index1> ; <color1> ; <index2> ; <color2> ... ESC \`, telling the terminal to remap those color slots. The **OSC 104** sequence resets colors to their defaults. These sequences are widely supported and require no terminal restart; the changes take effect immediately.
+
+`OSC 4` / `OSC 104` are standard VT sequences supported by most modern terminals, including:
+
+- [Ghostty](https://ghostty.org)
+- [Kitty](https://sw.kovidgoyal.net/kitty/)
+- [iTerm2](https://iterm2.com)
+- [WezTerm](https://wezterm.org/)
+- [Windows Terminal](https://github.com/microsoft/terminal)
+- [Alacritty](https://alacritty.org)
+- [tmux](https://github.com/tmux/tmux) (with appropriate `allow-passthrough` settings)
+
+On terminals that don't support these sequences, they are silently ignored; no errors, no visible effect.
+
 
 ---
 
