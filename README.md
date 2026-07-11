@@ -2,7 +2,34 @@
 
 Change the terminal color palette on the fly.
 
-Ever wanted to change your terminal's color palette without restarting it? `chameleon` allows you to do just that by sending `OSC 4` escape sequences to your terminal.
+[![Go Version](https://img.shields.io/github/go-mod/go-version/Shresht7/chameleon)](https://go.dev)
+[![Go Report Card](https://goreportcard.com/badge/github.com/Shresht7/chameleon)](https://goreportcard.com/report/github.com/Shresht7/chameleon)
+
+---
+
+`chameleon` uses **OSC 4** (Operating System Command 4) escape sequences, a standard VT terminal protocol for dynamically modifying the terminal's color palette. When you run `chameleon apply`, it sends a single combined sequence: `ESC ] 4 ; <index1> ; <color1> ; <index2> ; <color2> ... ESC \`, telling the terminal to remap those color slots. The **OSC 104** sequence resets colors to their defaults. These sequences are widely supported and require no terminal restart; the changes take effect immediately.
+
+`OSC 4` / `OSC 104` are standard VT sequences supported by most modern terminals, including:
+
+- [Ghostty](https://ghostty.org)
+- [Kitty](https://sw.kovidgoyal.net/kitty/)
+- [iTerm2](https://iterm2.com)
+- [WezTerm](https://wezterm.org/)
+- [Windows Terminal](https://github.com/microsoft/terminal)
+- [Alacritty](https://alacritty.org)
+- [tmux](https://github.com/tmux/tmux) (with appropriate `allow-passthrough` settings)
+
+On terminals that don't support these sequences, they are silently ignored; no errors, no visible effect.
+
+---
+
+## 💽 Installation
+
+```sh
+go install github.com/Shresht7/chameleon@latest
+```
+
+Or download a pre-built binary from the [releases page](https://github.com/Shresht7/chameleon/releases).
 
 ---
 
@@ -11,7 +38,7 @@ Ever wanted to change your terminal's color palette without restarting it? `cham
 ```sh
 chameleon apply <file>                      Apply colors from a palette file to the terminal
 chameleon restore <file?>                   Restore colors from a palette file (or default if no file is provided)
-chameleon watch <file> -- [cmd args...]     Watch a palette file for change and re-apply colors and preview its effects
+chameleon watch <file> -- [cmd args...]     Watch a palette file for changes and re-apply colors, previewing its effects
 ```
 
 Where `cmd` is the command you want to run with the new palette, and `args...` are any arguments for that command.
@@ -32,7 +59,7 @@ Restore the terminal colors from a palette file:
 chameleon restore palette.json
 ```
 
-or revert to the default colors if no file is provided
+or revert to the default colors if no file is provided:
 
 ```sh
 chameleon restore
@@ -40,15 +67,16 @@ chameleon restore
 
 ### `watch`
 
-Apply a palette file and watch it for changes. Hot-reload colors and preview them in real-time while running a command:
+Apply a palette file and watch it for changes. Colors are hot-reloaded whenever the file is modified, allowing you to preview changes in real-time while running a command:
 
 ```sh
 chameleon watch palette.json -- htop
 ```
 
-Press <kbd>Ctrl</kbd>+<kbd>C</kbd> to stop watching and exit the command. The terminal palette will be restored to its previous state.
+> [!NOTE]
+> When you exit (via <kbd>Ctrl</kbd>+<kbd>C</kbd> or the child process terminating), `chameleon` automatically restores the terminal palette to its previous state.
 
-### Palette Files
+### 🎨 Palette Files
 
 #### JSON
 
@@ -61,9 +89,9 @@ Press <kbd>Ctrl</kbd>+<kbd>C</kbd> to stop watching and exit the command. The te
 }
 ```
 
-Keys are numeric color codes (0-255) or named colors (e.g., `red`, `brightGreen`, etc.). Values are full hex color codes (i.e., `#RRGGBB`).
+Keys are numeric color codes (0-255) or named colors (e.g., `red`, `brightGreen`, etc.). Keys are **case-insensitive** (`Red`, `RED`, `brightGreen`, `BRIGHTGREEN` all work). Values are full hex color codes (i.e., `#RRGGBB`).
 
-### Named Colors
+#### Named Colors
 
 | Name            | Color Code |
 | --------------- | ---------- |
