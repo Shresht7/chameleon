@@ -2,9 +2,6 @@
 
 Change the terminal color palette on the fly.
 
-[![Go Version](https://img.shields.io/github/go-mod/go-version/Shresht7/chameleon)](https://go.dev)
-[![Go Report Card](https://goreportcard.com/badge/github.com/Shresht7/chameleon)](https://goreportcard.com/report/github.com/Shresht7/chameleon)
-
 ---
 
 `chameleon` uses **OSC 4** (Operating System Command 4) escape sequences, a standard VT terminal protocol for dynamically modifying the terminal's color palette. When you run `chameleon apply`, it sends a single combined sequence: `ESC ] 4 ; <index1> ; <color1> ; <index2> ; <color2> ... ESC \`, telling the terminal to remap those color slots. The **OSC 104** sequence resets colors to their defaults. These sequences are widely supported and require no terminal restart; the changes take effect immediately.
